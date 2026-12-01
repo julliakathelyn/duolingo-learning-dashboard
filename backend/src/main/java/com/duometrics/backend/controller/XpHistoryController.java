@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.util.List;
 import org.springframework.web.bind.annotation.RequestParam;
 
-
 @RestController
 @CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/api/duolingo")
@@ -60,6 +59,10 @@ public class XpHistoryController {
     public int getTotalSessions() {
         return xpHistoryService.calculateTotalSessions();
     }
-    
-    
+
+    @GetMapping("/stats/average-xp-per-study-day")
+    public double getAverageXpPerStudyDay() {
+        return xpHistoryService.calculateAverageXpPerStudyDay();
+    }
+
 }

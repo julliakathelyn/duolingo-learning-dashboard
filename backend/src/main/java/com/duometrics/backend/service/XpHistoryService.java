@@ -55,12 +55,25 @@ public class XpHistoryService {
         int totalTime = 0;
 
         for (XpSummary summary : history.getSummaries()) {
-            if(summary.getTotalSessionTime() != null) {
+            if (summary.getTotalSessionTime() != null) {
                 totalTime += summary.getTotalSessionTime();
             }
         }
 
         return totalTime;
+
+    }
+
+    public double calculateAverageXpPerStudyDay() {
+
+        int totalXp = calculateTotalXp();
+        int studyDays = calculateStudyDays();
+
+        if (studyDays == 0) {
+            return 0;
+        }
+
+        return (double) totalXp / studyDays;
 
     }
 
@@ -70,8 +83,8 @@ public class XpHistoryService {
 
         int totalSessions = 0;
 
-        for (XpSummary summary : history.getSummaries()){
-            if (summary.getNumSessions() != null){
+        for (XpSummary summary : history.getSummaries()) {
+            if (summary.getNumSessions() != null) {
                 totalSessions += summary.getNumSessions();
             }
         }

@@ -29,7 +29,13 @@ public class XpHistoryService {
 
         File file = new File("../data/duolingo-xp-history.json");
 
-        return objectMapper.readValue(file, XpHistory.class);
+        try {
+            return objectMapper.readValue(file, XpHistory.class);
+
+        } catch (Exception e) {
+            throw new RuntimeException("Não foi possível carregar o histórico do Duolingo.", e);
+
+        }
     }
 
     public int calculateTotalXp() {
@@ -66,8 +72,21 @@ public class XpHistoryService {
 
     public double calculateAverageXpPerStudyDay() {
 
-        int totalXp = calculateTotalXp();
-        int studyDays = calculateStudyDays();
+        XpHistory history = loadHistory();
+
+        int totalXp = 0;
+        int studyDays = 0;
+
+        for (XpSummary summary : history.getSummaries()) {
+
+            if (summary.getGainedXp() != null && summary.getGainedXp() > 0) {
+
+                totalXp += summary.getGainedXp();
+                studyDays++;
+
+            }
+
+        }
 
         if (studyDays == 0) {
             return 0;

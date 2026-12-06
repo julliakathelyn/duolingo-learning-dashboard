@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { XpChart } from "../components/dashboard/XpChart";
+import { fetchApi } from "../services/api";
 
 import {
     Zap,
@@ -42,92 +43,29 @@ export function Dashboard() {
             ? totalSessions.toLocaleString("pt-BR")
             : "Carregando...";
 
+
     useEffect(() => {
-        fetch("http://localhost:8080/api/duolingo/stats/total-xp")
-            .then(async (response) => {
-                const data = await response.json();
+        fetchApi<number>("/stats/total-xp")
+            .then(setTotalXp)
+            .catch((error) => console.error("Erro ao buscar XP total:", error));
 
-                if (!response.ok) {
-                    throw new Error(data.message);
-                }
+        fetchApi<number>("/stats/study-days")
+            .then(setStudyDays)
+            .catch((error) => console.error("Erro ao buscar dias estudados:", error));
 
-                return data;
-            })
-            .then((data) => {
-                setTotalXp(data);
-            })
-            .catch((error) => {
-                console.error("Erro ao buscar XP total:", error);
-            });
+        fetchApi<number>("/stats/total-study-time")
+            .then(setTotalStudyTime)
+            .catch((error) => console.error("Erro ao buscar tempo total:", error));
 
-        fetch("http://localhost:8080/api/duolingo/stats/study-days")
-            .then(async (response) => {
-                const data = await response.json();
+        fetchApi<number>("/stats/total-sessions")
+            .then(setTotalSessions)
+            .catch((error) => console.error("Erro ao buscar sessões:", error));
 
-                if (!response.ok) {
-                    throw new Error(data.message);
-                }
-
-                return data;
-            })
-            .then((data) => {
-                setStudyDays(data);
-            })
-            .catch((error) => {
-                console.error("Erro ao buscar dias com ganho de XP:", error);
-            });
-
-        fetch("http://localhost:8080/api/duolingo/stats/total-study-time")
-            .then(async (response) => {
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.message);
-                }
-
-                return data;
-            })
-            .then((data) => {
-                setTotalStudyTime(data);
-            })
-            .catch((error) => {
-                console.error("Erro ao buscar tempo total de estudo:", error);
-            });
-
-        fetch("http://localhost:8080/api/duolingo/stats/total-sessions")
-            .then(async (response) => {
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.message);
-                }
-
-                return data;
-            })
-            .then((data) => {
-                setTotalSessions(data);
-            })
-            .catch((error) => {
-                console.error("Erro ao buscar total de sessões:", error);
-            });
-
-        fetch("http://localhost:8080/api/duolingo/stats/best-xp-day")
-            .then(async (response) => {
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.message);
-                }
-
-                return data;
-            })
-            .then((data) => {
-                setBestXpDay(data);
-            })
-            .catch((error) => {
-                console.error("Erro ao buscar melhor dia de XP:", error);
-            });
+        fetchApi<{ xp: number; date: number }>("/stats/best-xp-day")
+            .then(setBestXpDay)
+            .catch((error) => console.error("Erro ao buscar melhor dia:", error));
     }, []);
+
 
     const bestXpDate =
         bestXpDay !== null

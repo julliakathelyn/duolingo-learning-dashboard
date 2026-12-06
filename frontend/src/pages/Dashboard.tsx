@@ -44,7 +44,15 @@ export function Dashboard() {
 
     useEffect(() => {
         fetch("http://localhost:8080/api/duolingo/stats/total-xp")
-            .then((response) => response.json())
+            .then(async (response) => {
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message);
+                }
+
+                return data;
+            })
             .then((data) => {
                 setTotalXp(data);
             })
@@ -53,7 +61,15 @@ export function Dashboard() {
             });
 
         fetch("http://localhost:8080/api/duolingo/stats/study-days")
-            .then((response) => response.json())
+            .then(async (response) => {
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message);
+                }
+
+                return data;
+            })
             .then((data) => {
                 setStudyDays(data);
             })
@@ -62,7 +78,15 @@ export function Dashboard() {
             });
 
         fetch("http://localhost:8080/api/duolingo/stats/total-study-time")
-            .then((response) => response.json())
+            .then(async (response) => {
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message);
+                }
+
+                return data;
+            })
             .then((data) => {
                 setTotalStudyTime(data);
             })
@@ -71,7 +95,15 @@ export function Dashboard() {
             });
 
         fetch("http://localhost:8080/api/duolingo/stats/total-sessions")
-            .then((response) => response.json())
+            .then(async (response) => {
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message);
+                }
+
+                return data;
+            })
             .then((data) => {
                 setTotalSessions(data);
             })
@@ -80,7 +112,15 @@ export function Dashboard() {
             });
 
         fetch("http://localhost:8080/api/duolingo/stats/best-xp-day")
-            .then((response) => response.json())
+            .then(async (response) => {
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message);
+                }
+
+                return data;
+            })
             .then((data) => {
                 setBestXpDay(data);
             })

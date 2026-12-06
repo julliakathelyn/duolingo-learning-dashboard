@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { XpChart } from "../components/dashboard/XpChart";
 import { fetchApi } from "../services/api";
@@ -23,58 +24,90 @@ const icons = {
 
 export function Dashboard() {
     const [totalXp, setTotalXp] = useState<number | null>(null);
+    const [totalXpError, setTotalXpError] = useState<string | null>(null);
+
     const [studyDays, setStudyDays] = useState<number | null>(null);
+    const [studyDaysError, setStudyDaysError] = useState<string | null>(null);
+
     const [totalStudyTime, setTotalStudyTime] = useState<number | null>(null);
+    const [totalStudyTimeError, setTotalStudyTimeError] = useState<string | null>(null);
+
     const [totalSessions, setTotalSessions] = useState<number | null>(null);
+    const [totalSessionsError, setTotalSessionsError] = useState<string | null>(null);
+
     const [bestXpDay, setBestXpDay] = useState<{
         xp: number;
         date: number;
     } | null>(null);
+    const [bestXpDayError, setBestXpDayError] = useState<string | null>(null);
+
     const totalHours =
         totalStudyTime !== null
             ? Math.floor(totalStudyTime / 3600)
             : null;
-    const totalMinutes = totalStudyTime !== null
-        ? Math.floor((totalStudyTime % 3600) / 60)
-        : null;
+
+    const totalMinutes =
+        totalStudyTime !== null
+            ? Math.floor((totalStudyTime % 3600) / 60)
+            : null;
 
     const totalSessionsValue =
-        totalSessions !== null
-            ? totalSessions.toLocaleString("pt-BR")
-            : "Carregando...";
-
+        totalSessionsError
+            ? totalSessionsError
+            : totalSessions !== null
+                ? totalSessions.toLocaleString("pt-BR")
+                : "Carregando...";
 
     useEffect(() => {
         fetchApi<number>("/stats/total-xp")
             .then(setTotalXp)
-            .catch((error) => console.error("Erro ao buscar XP total:", error));
+            .catch((error) => {
+                console.error("Erro ao buscar XP total:", error);
+                setTotalXpError(error instanceof Error ? error.message : "Erro ao carregar XP total.");
+            });
 
         fetchApi<number>("/stats/study-days")
             .then(setStudyDays)
-            .catch((error) => console.error("Erro ao buscar dias estudados:", error));
+            .catch((error) => {
+                console.error("Erro ao buscar dias estudados:", error);
+                setStudyDaysError(error instanceof Error ? error.message : "Erro ao carregar dias estudados.");
+            });
 
         fetchApi<number>("/stats/total-study-time")
             .then(setTotalStudyTime)
-            .catch((error) => console.error("Erro ao buscar tempo total:", error));
+            .catch((error) => {
+                console.error("Erro ao buscar tempo total:", error);
+                setTotalStudyTimeError(error instanceof Error ? error.message : "Erro ao carregar tempo de estudo.");
+            });
 
         fetchApi<number>("/stats/total-sessions")
             .then(setTotalSessions)
-            .catch((error) => console.error("Erro ao buscar sessões:", error));
+            .catch((error) => {
+                console.error("Erro ao buscar sessões:", error);
+                setTotalSessionsError(error instanceof Error ? error.message : "Erro ao carregar sessões.");
+            });
 
         fetchApi<{ xp: number; date: number }>("/stats/best-xp-day")
             .then(setBestXpDay)
-            .catch((error) => console.error("Erro ao buscar melhor dia:", error));
+            .catch((error) => {
+                console.error("Erro ao buscar melhor dia:", error);
+                setBestXpDayError(error instanceof Error ? error.message : "Erro ao carregar recorde de XP.");
+            });
     }, []);
 
-
     const bestXpDate =
-        bestXpDay !== null
-            ? new Date(bestXpDay.date * 1000).toLocaleDateString("pt-BR")
-            : "Carregando...";
+        bestXpDayError
+            ? "Indisponível"
+            : bestXpDay !== null
+                ? new Date(bestXpDay.date * 1000).toLocaleDateString("pt-BR")
+                : "Carregando...";
+
     const bestXpValue =
-        bestXpDay !== null
-            ? bestXpDay.xp.toLocaleString("pt-BR")
-            : "Carregando...";
+        bestXpDayError
+            ? bestXpDayError
+            : bestXpDay !== null
+                ? `${bestXpDay.xp.toLocaleString("pt-BR")} XP`
+                : "Carregando...";
 
     return (
         <main className="p-8">
@@ -94,21 +127,26 @@ export function Dashboard() {
 
                     const value =
                         stat.title === "XP total"
-                            ? totalXp === null
-                                ? "Carregando..."
-                                : totalXp.toLocaleString("pt-BR")
-                            : stat.title === "Dias estudados"
-                                ? studyDays === null
+                            ? totalXpError
+                                ? "Não foi possível carregar os dados."
+                                : totalXp === null
                                     ? "Carregando..."
-                                    : studyDays.toLocaleString("pt-BR")
-                                : stat.title === "Tempo de estudo"
-                                    ? totalHours === null || totalMinutes === null
+                                    : totalXp.toLocaleString("pt-BR")
+                            : stat.title === "Dias estudados"
+                                ? studyDaysError
+                                    ? "Não foi possível carregar os dados."
+                                    : studyDays === null
                                         ? "Carregando..."
-                                        : `${totalHours}h ${totalMinutes}min`
+                                        : studyDays.toLocaleString("pt-BR")
+                                : stat.title === "Tempo de estudo"
+                                    ? totalStudyTimeError
+                                        ? "Não foi possível carregar os dados."
+                                        : totalHours === null || totalMinutes === null
+                                            ? "Carregando..."
+                                            : `${totalHours}h ${totalMinutes}min`
                                     : stat.title === "Sessões de estudo"
                                         ? totalSessionsValue
                                         : stat.value;
-
 
                     return (
                         <StatCard
@@ -127,13 +165,11 @@ export function Dashboard() {
             <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                     title="Recorde de XP"
-                    value={`${bestXpValue} XP`}
+                    value={bestXpValue}
                     description={`Recorde alcançado em ${bestXpDate}`}
                     icon={Trophy}
                 />
             </div>
-
         </main>
-
     );
 }

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { XpChart } from "../components/dashboard/XpChart";
 import { fetchApi } from "../services/api";
+import { StatValue } from "../components/dashboard/StatValue";
 
 import {
     Zap,
@@ -51,12 +52,6 @@ export function Dashboard() {
             ? Math.floor((totalStudyTime % 3600) / 60)
             : null;
 
-    const totalSessionsValue =
-        totalSessionsError
-            ? totalSessionsError
-            : totalSessions !== null
-                ? totalSessions.toLocaleString("pt-BR")
-                : "Carregando...";
 
     useEffect(() => {
         fetchApi<number>("/stats/total-xp")
@@ -102,13 +97,6 @@ export function Dashboard() {
                 ? new Date(bestXpDay.date * 1000).toLocaleDateString("pt-BR")
                 : "Carregando...";
 
-    const bestXpValue =
-        bestXpDayError
-            ? bestXpDayError
-            : bestXpDay !== null
-                ? `${bestXpDay.xp.toLocaleString("pt-BR")} XP`
-                : "Carregando...";
-
     return (
         <main className="p-8">
             <div className="mb-8">
@@ -125,28 +113,39 @@ export function Dashboard() {
                 {dashboardStats.map((stat) => {
                     const Icon = icons[stat.iconName as keyof typeof icons];
 
+
                     const value =
-                        stat.title === "XP total"
-                            ? totalXpError
-                                ? "Não foi possível carregar os dados."
-                                : totalXp === null
-                                    ? "Carregando..."
-                                    : totalXp.toLocaleString("pt-BR")
-                            : stat.title === "Dias estudados"
-                                ? studyDaysError
-                                    ? "Não foi possível carregar os dados."
-                                    : studyDays === null
-                                        ? "Carregando..."
-                                        : studyDays.toLocaleString("pt-BR")
-                                : stat.title === "Tempo de estudo"
-                                    ? totalStudyTimeError
-                                        ? "Não foi possível carregar os dados."
-                                        : totalHours === null || totalMinutes === null
-                                            ? "Carregando..."
-                                            : `${totalHours}h ${totalMinutes}min`
-                                    : stat.title === "Sessões de estudo"
-                                        ? totalSessionsValue
-                                        : stat.value;
+                        stat.title === "XP total" ? (
+                            <StatValue
+                                value={totalXp}
+                                error={totalXpError}
+                                formatter={(value) => value.toLocaleString("pt-BR")}
+                            />
+                        ) : stat.title === "Dias estudados" ? (
+                            <StatValue
+                                value={studyDays}
+                                error={studyDaysError}
+                                formatter={(value) => value.toLocaleString("pt-BR")}
+                            />
+                        ) : stat.title === "Tempo de estudo" ? (
+                            <StatValue
+                                value={
+                                    totalHours !== null && totalMinutes !== null
+                                        ? `${totalHours}h ${totalMinutes}min`
+                                        : null
+                                }
+                                error={totalStudyTimeError}
+                            />
+                        ) : stat.title === "Sessões de estudo" ? (
+                            <StatValue
+                                value={totalSessions}
+                                error={totalSessionsError}
+                                formatter={(value) => value.toLocaleString("pt-BR")}
+                            />
+                        ) : (
+                            stat.value
+                        );
+
 
                     return (
                         <StatCard
@@ -165,7 +164,16 @@ export function Dashboard() {
             <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard
                     title="Recorde de XP"
-                    value={bestXpValue}
+                    value={
+                        <StatValue
+                            value={
+                                bestXpDay !== null
+                                    ? `${bestXpDay.xp.toLocaleString("pt-BR")} XP`
+                                    : null
+                            }
+                            error={bestXpDayError}
+                        />
+                    }
                     description={`Recorde alcançado em ${bestXpDate}`}
                     icon={Trophy}
                 />

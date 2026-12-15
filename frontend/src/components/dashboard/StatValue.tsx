@@ -1,19 +1,21 @@
 type StatValueProps = {
     value: number | string | null;
     error?: string | null;
+    loading?: boolean;
     formatter?: (value: number) => string;
 };
 
 export function StatValue({
     value,
     error,
+    loading,
     formatter,
 }: StatValueProps) {
     if (error) {
         return <span>Não foi possível carregar os dados.</span>;
     }
 
-    if (value === null) {
+    if (loading || value === null) {
         return <span>Carregando...</span>;
     }
 
